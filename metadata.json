@@ -1,0 +1,6 @@
+{
+  "name": "Kano Studio Objects",
+  "description": "Media-first product platform featuring adaptive HLS video streaming, high-resolution zoom galleries, automated WebP/AVIF media processing, and a PostgreSQL-backed merchant dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
