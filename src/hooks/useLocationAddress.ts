@@ -204,36 +204,44 @@ export function useLocationAddress({ user = null }: UseLocationAddressOptions = 
       setCoords(nextCoords);
       setStatus('granted');
 
-      const res = await fetch('/api/geocode/reverse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          latitude: nextCoords.latitude,
-          longitude: nextCoords.longitude,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        address?: SavedAddress;
-        error?: string;
-        code?: string;
-      };
-
-      if (!res.ok || !data.address) {
-        setErrorCode(data.code ?? 'GEOCODE_ERROR');
-        setError(
-          data.error ||
-            'Could not convert coordinates into an address. Please enter your shipping details manually below.',
-        );
-        return null;
+      // GitHub Pages is static hosting and cannot run this project's Express
+      // /api/geocode/reverse endpoint. Try the API when a backend is configured,
+      // but keep the GPS result even when reverse geocoding is unavailable.
+      let resolvedAddress: SavedAddress | null = null;
+      try {
+        const apiBase = import.meta.env.BASE_URL;
+        const res = await fetch(`${apiBase}api/geocode/reverse`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            latitude: nextCoords.latitude,
+            longitude: nextCoords.longitude,
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { address?: SavedAddress };
+          resolvedAddress = data.address ?? null;
+        }
+      } catch {
+        // Static hosting has no same-origin API; coordinates are still usable.
       }
 
       const saved = await persistAddress({
-        ...data.address,
+        ...(resolvedAddress ?? {
+          street: 'GPS coordinates captured',
+          city: 'Current location',
+          state: '',
+          postalCode: '',
+          formattedAddress: `GPS: ${nextCoords.latitude.toFixed(5)}, ${nextCoords.longitude.toFixed(5)}`,
+        }),
         source: 'geolocation',
         latitude: nextCoords.latitude,
         longitude: nextCoords.longitude,
       });
+      if (!resolvedAddress) {
+        setErrorCode('REVERSE_GEOCODING_UNAVAILABLE');
+        setError('GPS location captured. Automatic street-address lookup needs the separate backend; you can still enter your delivery address manually.');
+      }
       return saved;
     } catch (err) {
       if (err && typeof err === 'object' && 'code' in err) {
