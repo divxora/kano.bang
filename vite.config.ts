@@ -7,6 +7,8 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages serves this project from /kano.bang/, not the domain root.
+    base: '/kano.bang/',
     plugins: [
       react(),
       tailwindcss(),
@@ -14,7 +16,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
-          id: '/',
+          id: '/kano.bang/',
           name: 'Kano — Media-First Objects',
           short_name: 'Kano',
           description:
@@ -22,8 +24,8 @@ export default defineConfig(() => {
           theme_color: '#f6f6f5',
           background_color: '#f6f6f5',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: '/kano.bang/',
+          scope: '/kano.bang/',
           icons: [
             {
               src: '/pwa-192x192.png',
